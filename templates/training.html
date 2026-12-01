@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Training &amp; Tuning{% endblock %}
+{% block page_title %}Training &amp; Hyperparameter Tuning{% endblock %}
+{% block page_subtitle %}Requirement 5 — Hyperparameter experimentation and Dropout implementation{% endblock %}
+
+{% block content %}
+
+<div class="alert alert-info">
+    <strong>Requirement 5:</strong> Hyperparameter experimentation and Dropout implementation.
+</div>
+
+<!-- Train button -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Train the Model</span>
+    </div>
+    {% if training_done %}
+    <div class="alert alert-success">Model trained successfully. Final validation accuracy: <strong>{{ "%.1f"|format(final_acc * 100) }}%</strong></div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('training') }}">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="epochs">Epochs</label>
+                <input type="number" id="epochs" name="epochs" value="30" min="5" max="200">
+            </div>
+            <div class="form-group">
+                <label for="lr">Learning Rate</label>
+                <input type="number" id="lr" name="lr" value="0.001" step="0.0001" min="0.0001" max="0.1">
+            </div>
+            <div class="form-group">
+                <label for="hidden_dim">Hidden Layer Size</label>
+                <select id="hidden_dim" name="hidden_dim">
+                    <option value="128">128</option>
+                    <option value="256" selected>256</option>
+                    <option value="512">512</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="dropout_rate">Dropout Rate</label>
+                <input type="number" id="dropout_rate" name="dropout_rate"
+                       value="0.3" step="0.05" min="0.0" max="0.7">
+            </div>
+            <div class="form-group">
+                <label for="batch_size">Batch Size</label>
+                <select id="batch_size" name="batch_size">
+                    <option value="8">8</option>
+                    <option value="16" selected>16</option>
+                    <option value="32">32</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-actions" style="margin-top:12px">
+            <button type="submit" class="btn btn-primary">Start Training</button>
+        </div>
+    </form>
+    <p style="font-family:Arial,sans-serif;font-size:0.78rem;color:var(--text-muted);margin-top:10px">
+        Training runs locally on CPU. Typical time: 5–30 seconds depending on epochs.
+    </p>
+</div>
+
+<!-- Dropout explanation -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Dropout Regularization</span>
+    </div>
+    <p style="font-family:Arial,sans-serif;font-size:0.88rem;line-height:1.7;color:var(--text)">
+        <strong>What it does:</strong> During each training step, Dropout randomly sets a fraction of neuron outputs
+        to zero. This prevents the model from over-relying on specific neurons and forces it to learn more
+        robust, generalized representations.<br><br>
+        <strong>Effect on this model:</strong> Without Dropout, the MLP tends to overfit on the small 50-book
+        dataset (train accuracy reaches 100% while validation accuracy stagnates). With Dropout (p=0.3),
+        the validation accuracy improves noticeably.
+    </p>
+    <div class="param-grid" style="margin-top:18px">
+        <div class="param-item">
+            <div class="param-val">p = 0.0</div>
+            <div class="param-key">No Dropout (overfits)</div>
+        </div>
+        <div class="param-item">
+            <div class="param-val">p = 0.3</div>
+            <div class="param-key">Recommended (balanced)</div>
+        </div>
+        <div class="param-item">
+            <div class="param-val">p = 0.5</div>
+            <div class="param-key">Heavy (may underfit)</div>
+        </div>
+    </div>
+</div>
+
+<!-- Hyperparameter table -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Hyperparameter Impact</span>
+    </div>
+    <table>
+        <thead>
+            <tr><th>Hyperparameter</th><th>Low Value</th><th>High Value</th><th>Recommended</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Learning Rate</strong></td>
+                <td>Slow convergence</td>
+                <td>Unstable loss, diverges</td>
+                <td>0.001</td>
+            </tr>
+            <tr>
+                <td><strong>Epochs</strong></td>
+                <td>Underfitting</td>
+                <td>Overfitting (without Dropout)</td>
+                <td>30</td>
+            </tr>
+            <tr>
+                <td><strong>Hidden Dim</strong></td>
+                <td>Too simple, low capacity</td>
+                <td>Overfits small dataset</td>
+                <td>256</td>
+            </tr>
+            <tr>
+                <td><strong>Dropout Rate</strong></td>
+                <td>Overfitting</td>
+                <td>Underfitting</td>
+                <td>0.3</td>
+            </tr>
+            <tr>
+                <td><strong>Batch Size</strong></td>
+                <td>Noisy gradients</td>
+                <td>Fewer gradient updates</td>
+                <td>16</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

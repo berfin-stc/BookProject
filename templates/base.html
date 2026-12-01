@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Book Listing Program{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="wrapper">
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h1>Book Listing Program</h1>
+            <p>Small Library Management</p>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">Library</div>
+            <a href="{{ url_for('index') }}">
+                <span class="icon">&#128218;</span> Book Catalog
+            </a>
+            <a href="{{ url_for('add_book') }}">
+                <span class="icon">&#43;</span> Add Book
+            </a>
+
+            <div class="nav-section" style="margin-top:12px">ML Pipeline</div>
+            <a href="{{ url_for('dataset') }}">
+                <span class="icon">&#128202;</span> Dataset &amp; Cleaning
+            </a>
+            <a href="{{ url_for('model_info') }}">
+                <span class="icon">&#129302;</span> Model Architecture
+            </a>
+            <a href="{{ url_for('training') }}">
+                <span class="icon">&#128200;</span> Training &amp; Tuning
+            </a>
+            <a href="{{ url_for('evaluation') }}">
+                <span class="icon">&#128203;</span> Evaluation
+            </a>
+        </nav>
+    </aside>
+
+    <div class="main">
+        <div class="topbar">
+            <div>
+                <div class="topbar-title">{% block page_title %}Book Listing Program{% endblock %}</div>
+                <div class="topbar-subtitle">{% block page_subtitle %}Lightweight offline library management{% endblock %}</div>
+            </div>
+            <a href="{{ url_for('add_book') }}" class="btn btn-accent">+ Add Book</a>
+        </div>
+
+        <div class="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for cat, msg in messages %}
+                    <div class="alert alert-{{ cat }}">{{ msg }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Evaluation{% endblock %}
+{% block page_title %}Confusion Matrix &amp; Error Analysis{% endblock %}
+{% block page_subtitle %}Requirement 6 — Confusion matrix and error analysis{% endblock %}
+
+{% block content %}
+
+<div class="alert alert-info">
+    <strong>Requirement 6:</strong> Confusion matrix and error analysis.
+</div>
+
+{% if not model_ready %}
+<div class="alert alert-warn">
+    The model has not been trained yet.
+    Go to <a href="{{ url_for('training') }}">Training &amp; Tuning</a> to train it first.
+</div>
+{% else %}
+
+<!-- Summary -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ "%.1f"|format(results.final_val_acc * 100) }}%</div>
+        <div class="stat-label">Overall Accuracy</div>
+    </div>
+    {% for genre in genres %}
+    {% if results.report[genre] %}
+    <div class="stat-card">
+        <div class="stat-number">{{ "%.0f"|format(results.report[genre]['f1-score'] * 100) }}%</div>
+        <div class="stat-label">{{ genre }} F1</div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+
+<!-- Confusion Matrix -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Confusion Matrix</span>
+    </div>
+    <p style="font-family:Arial,sans-serif;font-size:0.85rem;color:var(--text-muted);margin-bottom:14px">
+        Rows = actual genre, Columns = predicted genre. Diagonal = correct predictions.
+        Off-diagonal entries reveal which genres the model confuses most.
+    </p>
+    <img src="data:image/png;base64,{{ results.confusion_matrix_img }}" class="chart-img" alt="Confusion matrix">
+</div>
+
+<!-- Per-class report -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Per-Class Classification Report</span>
+    </div>
+    <table>
+        <thead>
+            <tr><th>Genre</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Support</th></tr>
+        </thead>
+        <tbody>
+            {% for genre in genres %}
+            {% if results.report[genre] %}
+            {% set r = results.report[genre] %}
+            <tr>
+                <td><strong>{{ genre }}</strong></td>
+                <td>{{ "%.2f"|format(r['precision']) }}</td>
+                <td>{{ "%.2f"|format(r['recall']) }}</td>
+                <td>{{ "%.2f"|format(r['f1-score']) }}</td>
+                <td>{{ r['support']|int }}</td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+            {% if results.report['macro avg'] %}
+            {% set m = results.report['macro avg'] %}
+            <tr style="background:#f0eee8;font-weight:600">
+                <td>Macro Average</td>
+                <td>{{ "%.2f"|format(m['precision']) }}</td>
+                <td>{{ "%.2f"|format(m['recall']) }}</td>
+                <td>{{ "%.2f"|format(m['f1-score']) }}</td>
+                <td>—</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Error analysis -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Error Analysis</span>
+    </div>
+    <p style="font-family:Arial,sans-serif;font-size:0.88rem;line-height:1.7;color:var(--text)">
+        <strong>Common errors observed:</strong>
+    </p>
+    <ul style="font-family:Arial,sans-serif;font-size:0.88rem;line-height:1.9;color:var(--text);
+               margin-top:10px;padding-left:20px">
+        <li><strong>Fiction vs. Mystery:</strong> Books with thriller or suspense elements may be
+            classified as Mystery due to shared vocabulary (crime, murder, secret).</li>
+        <li><strong>Biography vs. History:</strong> Historical biographies (e.g., Churchill) sit
+            on the boundary of both genres — the model sometimes splits these incorrectly.</li>
+        <li><strong>Science vs. Science Fiction:</strong> Accessible science books (Hawking, Sagan)
+            occasionally include speculative vocabulary that overlaps with Sci-Fi.</li>
+        <li><strong>Small dataset effect:</strong> With only ~50 training samples, per-class support
+            is low. More books per genre will significantly improve accuracy.</li>
+    </ul>
+    <div class="alert alert-warn" style="margin-top:16px">
+        <strong>Recommendation:</strong> Add more books to the library to improve the ML model.
+        Re-run training after adding 10+ books per genre for best results.
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}

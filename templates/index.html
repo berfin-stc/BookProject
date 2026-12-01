@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Book Catalog{% endblock %}
+{% block page_title %}Book Catalog{% endblock %}
+{% block page_subtitle %}All registered books in your library{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_books }}</div>
+        <div class="stat-label">Total Books</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ genre_counts|length }}</div>
+        <div class="stat-label">Genres</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ authors }}</div>
+        <div class="stat-label">Authors</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ newest_year or '—' }}</div>
+        <div class="stat-label">Newest Year</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">All Books</span>
+    </div>
+
+    <form method="get" action="{{ url_for('index') }}">
+        <div class="search-bar">
+            <input type="text" name="search" id="search-input"
+                   placeholder="Search by title or author..."
+                   value="{{ search }}">
+            <select name="genre" id="genre-filter">
+                <option value="">All Genres</option>
+                {% for g in genres %}
+                <option value="{{ g.genre }}" {% if genre_filter == g.genre %}selected{% endif %}>
+                    {{ g.genre }}
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if search or genre_filter %}
+            <a href="{{ url_for('index') }}" class="btn btn-sm" style="background:#eee;color:#333">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if books %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Title</th>
+                    <th>Author</th>
+                    <th>Genre</th>
+                    <th>Year</th>
+                    <th>ISBN</th>
+                    <th>Added</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in books %}
+                {% set genre_class = {
+                    'Fiction': 'fiction',
+                    'Science Fiction': 'scifi',
+                    'Mystery': 'mystery',
+                    'Biography': 'biography',
+                    'Science': 'science',
+                    'History': 'history'
+                }.get(book.genre, 'fiction') %}
+                <tr>
+                    <td style="color:var(--text-muted)">{{ loop.index }}</td>
+                    <td><strong>{{ book.title }}</strong></td>
+                    <td>{{ book.author }}</td>
+                    <td>
+                        {% if book.genre %}
+                        <span class="badge badge-{{ genre_class }}">{{ book.genre }}</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{{ book.year or '—' }}</td>
+                    <td style="font-family:monospace;font-size:0.8rem">{{ book.isbn or '—' }}</td>
+                    <td style="color:var(--text-muted);font-size:0.8rem">
+                        {{ book.date_added[:10] if book.date_added else '—' }}
+                    </td>
+                    <td>
+                        <form class="delete-form" method="post"
+                              action="{{ url_for('delete_book', id=book.id) }}"
+                              style="display:inline">
+                            <button type="submit" class="btn btn-danger">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">&#128218;</div>
+        <p><strong>No books found.</strong></p>
+        <p style="margin-top:6px">
+            {% if search or genre_filter %}
+            Try a different search or <a href="{{ url_for('index') }}">clear filters</a>.
+            {% else %}
+            <a href="{{ url_for('add_book') }}">Add the first book</a> to get started.
+            {% endif %}
+        </p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

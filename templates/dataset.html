@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Dataset &amp; Cleaning{% endblock %}
+{% block page_title %}Dataset &amp; Data Cleaning{% endblock %}
+{% block page_subtitle %}Requirements 1 &amp; 2 — Problem definition, dataset selection, cleaning, visualization, and DataLoader preparation{% endblock %}
+
+{% block content %}
+
+<div class="alert alert-info">
+    <strong>Requirement 1 &amp; 2:</strong> Problem definition, dataset selection, data cleaning,
+    visualization, and PyTorch DataLoader preparation.
+</div>
+
+<!-- Problem Definition -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Problem Definition</span>
+    </div>
+    <p style="font-family:Arial,sans-serif;font-size:0.9rem;line-height:1.7;color:var(--text)">
+        <strong>Problem:</strong> Small libraries (schools, neighborhoods, archives) cannot afford high-end
+        RFID or cloud-based cataloging systems, forcing staff to rely on manual or spreadsheet-based
+        tracking — prone to data errors and wasted time.<br><br>
+        <strong>ML Task:</strong> Automatically classify books into genres based on their title and
+        description using a Multi-Layer Perceptron (MLP). This removes the need for manual genre
+        tagging when adding new books.
+    </p>
+</div>
+
+<!-- Dataset Stats -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total }}</div>
+        <div class="stat-label">Total Books</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.genres }}</div>
+        <div class="stat-label">Genres (Classes)</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.missing }}</div>
+        <div class="stat-label">Missing Values</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.year_range }}</div>
+        <div class="stat-label">Year Range</div>
+    </div>
+</div>
+
+<!-- Visualization -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Genre Distribution</span>
+    </div>
+    {% if genre_chart %}
+    <img src="data:image/png;base64,{{ genre_chart }}" class="chart-img" alt="Genre distribution chart">
+    {% else %}
+    <div class="empty-state" style="padding:24px">
+        <p>Chart not available. Check that matplotlib is installed.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Data Cleaning -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Data Cleaning Steps</span>
+    </div>
+    <table>
+        <thead>
+            <tr><th>Step</th><th>Operation</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>1</td><td>Drop rows with missing title, genre, or description</td><td>{{ stats.total }} clean rows retained</td></tr>
+            <tr><td>2</td><td>Combine title + description into a single text field</td><td>Richer features for TF-IDF</td></tr>
+            <tr><td>3</td><td>TF-IDF vectorization (max 500 features, English stopwords removed)</td><td>{{ stats.features }} input features</td></tr>
+            <tr><td>4</td><td>Label encode genres to integers (0–5)</td><td>6 classes</td></tr>
+            <tr><td>5</td><td>Stratified 80/20 train-test split</td><td>{{ stats.train_size }} train / {{ stats.test_size }} test</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- DataLoader -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">PyTorch DataLoader Configuration</span>
+    </div>
+    <div class="param-grid">
+        <div class="param-item">
+            <div class="param-val">16</div>
+            <div class="param-key">Batch Size</div>
+        </div>
+        <div class="param-item">
+            <div class="param-val">500</div>
+            <div class="param-key">TF-IDF Features</div>
+        </div>
+        <div class="param-item">
+            <div class="param-val">80/20</div>
+            <div class="param-key">Train/Test Split</div>
+        </div>
+        <div class="param-item">
+            <div class="param-val">float32</div>
+            <div class="param-key">Tensor Type</div>
+        </div>
+    </div>
+    <pre style="background:#f5f3ee;border:1px solid var(--border);border-radius:6px;padding:16px;font-size:0.82rem;overflow-x:auto"><code>class BookDataset(Dataset):
+    def __init__(self, features, labels):
+        self.features = torch.tensor(features, dtype=torch.float32)
+        self.labels   = torch.tensor(labels,   dtype=torch.long)
+
+    def __len__(self):
+        return len(self.labels)
+
+    def __getitem__(self, idx):
+        return self.features[idx], self.labels[idx]
+
+train_loader = DataLoader(BookDataset(X_train, y_train), batch_size=16, shuffle=True)
+test_loader  = DataLoader(BookDataset(X_test,  y_test),  batch_size=16, shuffle=False)</code></pre>
+</div>
+
+{% endblock %}

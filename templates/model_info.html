@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Model Architecture{% endblock %}
+{% block page_title %}Model Architecture{% endblock %}
+{% block page_subtitle %}Requirements 3 &amp; 4 — MLP architecture and initial success metrics{% endblock %}
+
+{% block content %}
+
+<div class="alert alert-info">
+    <strong>Requirements 3 &amp; 4:</strong> Initial results with a simple MLP and presentation of
+    the model architecture with success metrics.
+</div>
+
+<!-- Architecture -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">MLP Architecture</span>
+    </div>
+    <p style="font-family:Arial,sans-serif;font-size:0.88rem;color:var(--text-muted);margin-bottom:18px">
+        A three-layer Multi-Layer Perceptron trained on TF-IDF features extracted from book titles and descriptions.
+    </p>
+
+    <div class="arch-diagram">
+        <div class="arch-layer">
+            <div class="layer-name">Input</div>
+            <div class="layer-detail">500 TF-IDF features</div>
+        </div>
+        <div class="arch-arrow">&#8594;</div>
+        <div class="arch-layer">
+            <div class="layer-name">Linear</div>
+            <div class="layer-detail">500 &#8594; 256</div>
+        </div>
+        <div class="arch-arrow">&#8594;</div>
+        <div class="arch-layer accent">
+            <div class="layer-name">ReLU + Dropout</div>
+            <div class="layer-detail">p = 0.3</div>
+        </div>
+        <div class="arch-arrow">&#8594;</div>
+        <div class="arch-layer">
+            <div class="layer-name">Linear</div>
+            <div class="layer-detail">256 &#8594; 128</div>
+        </div>
+        <div class="arch-arrow">&#8594;</div>
+        <div class="arch-layer accent">
+            <div class="layer-name">ReLU + Dropout</div>
+            <div class="layer-detail">p = 0.3</div>
+        </div>
+        <div class="arch-arrow">&#8594;</div>
+        <div class="arch-layer success">
+            <div class="layer-name">Linear</div>
+            <div class="layer-detail">128 &#8594; 6 classes</div>
+        </div>
+    </div>
+
+    <pre style="background:#f5f3ee;border:1px solid var(--border);border-radius:6px;padding:16px;font-size:0.82rem;overflow-x:auto;margin-top:20px"><code>class BookMLP(nn.Module):
+    def __init__(self, input_dim, hidden_dim=256, dropout_rate=0.3):
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Linear(input_dim, hidden_dim),
+            nn.ReLU(),
+            nn.Dropout(dropout_rate),
+            nn.Linear(hidden_dim, hidden_dim // 2),
+            nn.ReLU(),
+            nn.Dropout(dropout_rate),
+            nn.Linear(hidden_dim // 2, NUM_CLASSES)  # 6 genres
+        )</code></pre>
+</div>
+
+<!-- Metrics -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Initial Success Metrics</span>
+    </div>
+    {% if metrics %}
+    <div class="param-grid">
+        <div class="param-item">
+            <div class="param-val">{{ "%.1f"|format(metrics.final_val_acc * 100) }}%</div>
+            <div class="param-key">Validation Accuracy</div>
+        </div>
+        <div class="param-item">
+            <div class="param-val">{{ metrics.hyperparams.epochs }}</div>
+            <div class="param-key">Epochs Trained</div>
+        </div>
+        <div class="param-item">
+            <div class="param-val">{{ metrics.hyperparams.lr }}</div>
+            <div class="param-key">Learning Rate</div>
+        </div>
+        <div class="param-item">
+            <div class="param-val">Adam</div>
+            <div class="param-key">Optimizer</div>
+        </div>
+    </div>
+
+    <div class="card-header" style="margin-top:18px">
+        <span class="card-title">Training History</span>
+    </div>
+    {% if history_img %}
+    <img src="data:image/png;base64,{{ history_img }}" class="chart-img" alt="Training history">
+    {% endif %}
+
+    {% else %}
+    <div class="alert alert-warn">
+        No metrics available yet. Go to
+        <a href="{{ url_for('training') }}">Training &amp; Tuning</a> and train the model first.
+    </div>
+    {% endif %}
+</div>
+
+<!-- Loss function -->
+<div class="card">
+    <div class="card-header">
+        <span class="card-title">Loss Function &amp; Optimizer</span>
+    </div>
+    <table class="metric-table">
+        <thead><tr><th>Component</th><th>Choice</th><th>Reason</th></tr></thead>
+        <tbody>
+            <tr><td>Loss Function</td><td>CrossEntropyLoss</td><td>Standard for multi-class classification</td></tr>
+            <tr><td>Optimizer</td><td>Adam (lr=0.001)</td><td>Adaptive learning rate, fast convergence</td></tr>
+            <tr><td>Scheduler</td><td>StepLR (step=10, &#947;=0.5)</td><td>Gradually reduces lr to fine-tune later epochs</td></tr>
+            <tr><td>Features</td><td>TF-IDF (500 dims)</td><td>Lightweight, no GPU needed, offline-friendly</td></tr>
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
